@@ -1,0 +1,94 @@
+name: Build And Push Multi-Arch Images
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "connect/**"
+      - "simulator/**"
+      - "prefect/**"
+      - "lake/**"
+      - ".github/workflows/docker-multiarch-publish.yml"
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Tag to publish (default: sha-<short>)"
+        required: false
+        default: ""
+
+jobs:
+  docker-build-push:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: etl-connect
+            context: ./connect
+            file: ./connect/Dockerfile
+          - image: etl-simulator
+            context: ./simulator
+            file: ./simulator/Dockerfile
+          - image: etl-prefect-runner
+            context: ./prefect
+            file: ./prefect/Dockerfile
+          - image: etl-lake-consumer
+            context: ./lake
+            file: ./lake/Dockerfile
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate Docker Hub secrets
+        shell: bash
+        run: |
+          set -e
+          if [[ -z "${{ secrets.DOCKERHUB_USERNAME }}" || -z "${{ secrets.DOCKERHUB_TOKEN }}" ]]; then
+            echo "DOCKERHUB_USERNAME and/or DOCKERHUB_TOKEN are not set in repository secrets."
+            exit 1
+          fi
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Compute tags
+        id: vars
+        shell: bash
+        run: |
+          set -e
+          if [[ -n "${{ github.event.inputs.image_tag }}" ]]; then
+            TAG="${{ github.event.inputs.image_tag }}"
+          else
+            TAG="sha-${GITHUB_SHA::7}"
+          fi
+
+          {
+            echo "tags<<EOF"
+            echo "${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.image }}:${TAG}"
+            if [[ "${GITHUB_REF}" == "refs/heads/main" ]]; then
+              echo "${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.image }}:latest"
+            fi
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build and push ${{ matrix.image }} (linux/amd64, linux/arm64)
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.vars.outputs.tags }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

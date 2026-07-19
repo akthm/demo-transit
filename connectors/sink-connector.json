@@ -1,0 +1,21 @@
+{
+  "name": "transit-sink",
+  "config": {
+    "connector.class": "io.confluent.connect.jdbc.JdbcSinkConnector",
+    "tasks.max": "1",
+    "topics": "transit.public.fact_arrival_event",
+    "connection.url": "jdbc:postgresql://postgres-mirror:5432/transit",
+    "connection.user": "transit",
+    "connection.password": "transit",
+    "insert.mode": "upsert",
+    "pk.mode": "record_value",
+    "pk.fields": "event_id",
+    "table.name.format": "fact_arrival_event",
+    "auto.create": "true",
+    "auto.evolve": "true",
+    "delete.enabled": "false",
+    "transforms": "unwrap",
+    "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
+    "transforms.unwrap.drop.tombstones": "true"
+  }
+}

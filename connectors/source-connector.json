@@ -1,0 +1,18 @@
+{
+  "name": "transit-source",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "database.hostname": "postgres-source",
+    "database.port": "5432",
+    "database.user": "transit",
+    "database.password": "transit",
+    "database.dbname": "transit",
+    "topic.prefix": "transit",
+    "table.include.list": "public.fact_arrival_event",
+    "plugin.name": "pgoutput",
+    "publication.name": "transit_pub",
+    "publication.autocreate.mode": "disabled",
+    "slot.name": "transit_slot",
+    "tombstones.on.delete": "false"
+  }
+}

@@ -1,0 +1,38 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Python Debugger: Current File",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${file}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Prefect Flow: Debug (uses running container server)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${file}",
+            "console": "integratedTerminal",
+            "env": {
+                "PREFECT_API_URL": "http://localhost:4200/api",
+                "SOURCE_DB_HOST": "localhost",
+                "SOURCE_DB_PORT": "5432",
+                "SOURCE_DB_NAME": "transit",
+                "SOURCE_DB_USER": "transit",
+                "SOURCE_DB_PASSWORD": "transit",
+                "MIRROR_DB_HOST": "localhost",
+                "MIRROR_DB_PORT": "5433",
+                "MIRROR_DB_NAME": "transit",
+                "MIRROR_DB_USER": "transit",
+                "MIRROR_DB_PASSWORD": "transit",
+                "GTFS_URL": "ftp://gtfs.mot.gov.il/gtfsfiles/israel-public-transportation.zip",
+                "GTFS_CACHE_PATH": "/workspaces/docker-in-docker/portfolio/etl/data_cache/israel-public-transportation.zip",
+                "GTFS_CACHE_MAX_AGE_HOURS": "24"
+            }
+        }
+    ]
+}
