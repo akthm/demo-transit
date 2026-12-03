@@ -158,23 +158,6 @@ Only `simulator/siri_simulator.py` needs to change. Keep writing to the same
 natural key) and everything downstream — Debezium, Redpanda, the sink,
 Grafana — keeps working unmodified.
 
-## Interview talking points
-
-- This is a from-scratch implementation of the same **CDC pattern AWS DMS or
-  GoldenGate** use internally: Debezium reads the Postgres write-ahead log
-  (`pgoutput` logical replication), the same mechanism DMS's CDC mode relies
-  on for ongoing/continuous replication.
-- **Redpanda** stands in for **MSK/Kafka** — Kafka-API compatible, so the
-  connector code is identical to what you'd run against real Kafka.
-- **MinIO** stands in for **S3** — same reason: S3 API compatible, so the
-  lake-consumer code is what you'd run unmodified against a real bucket.
-- At production scale: swap Redpanda → MSK, MinIO → S3, add Glue for batch
-  ETL, land curated data in Redshift or a lakehouse table format (Iceberg/
-  Delta) instead of raw JSON.
-- Deliberately upsert-based (not append-only): mirrors real SIRI-SM
-  semantics (a stop-monitoring call returns the *current* prediction, not an
-  immutable event log), and it demonstrates Debezium/JDBC-sink handling
-  **UPDATE** CDC events correctly, not just inserts — the harder case.
 
 ## Porting to OKE
 
